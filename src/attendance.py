@@ -121,13 +121,13 @@ def build_log(ws):
             style(ws.cell(row=r, column=8), tout, bg=INPUT, align="center",
                   locked=False, fmt=FMT_TIME)
             style(ws.cell(row=r, column=9),
-                  ('=IF(OR($F%d<>"حاضر",$G%d=""),"",MAX(0,ROUND(($G%d-VLOOKUP($A%d,'
+                  ('=IF(OR($D%d="",$F%d<>"حاضر",$G%d=""),"",MAX(0,ROUND(($G%d-VLOOKUP($A%d,'
                    "'%s'!$A$%d:$G$%d,5,0))*1440,0)-VLOOKUP($A%d,'%s'!$A$%d:$G$%d,7,0)))"
-                   % (r, r, r, r, EMP, E0, E1, r, EMP, E0, E1)),
+                   % (r, r, r, r, r, EMP, E0, E1, r, EMP, E0, E1)),
                   bg=CALC, align="center", fmt=FMT_INT)
             style(ws.cell(row=r, column=10),
-                  '=IF(OR($F%d<>"حاضر",$G%d="",$H%d=""),"",ROUND(($H%d-$G%d)*24,2))'
-                  % (r, r, r, r, r),
+                  '=IF(OR($D%d="",$F%d<>"حاضر",$G%d="",$H%d=""),"",ROUND(($H%d-$G%d)*24,2))'
+                  % (r, r, r, r, r, r),
                   bg=CALC, align="center", fmt='0.00')
             r += 1
     list_dv(ws, STATUSES, "F%d:F%d" % (L0, L1), title="حالة الدوام")
@@ -163,27 +163,27 @@ def build_summary(ws):
               "=NETWORKDAYS.INTL(DATE(%s,%s,1),EOMONTH(DATE(%s,%s,1),0),\"0000110\")"
               % (y, m, y, m), bg=CALC, align="center", fmt=FMT_INT)
         style(ws.cell(row=r, column=4),
-              "=COUNTIFS(%s,%s,%s,\"حاضر\")" % (lrng("A"), code, lrng("F")),
+              "=COUNTIFS(%s,%s,%s,\"حاضر\",%s,\">0\")" % (lrng("A"), code, lrng("F"), lrng("D")),
               bg=GREEN, align="center", fmt=FMT_INT)
         style(ws.cell(row=r, column=5),
-              "=COUNTIFS(%s,%s,%s,\"غائب\")" % (lrng("A"), code, lrng("F")),
+              "=COUNTIFS(%s,%s,%s,\"غائب\",%s,\">0\")" % (lrng("A"), code, lrng("F"), lrng("D")),
               bg=RED, align="center", fmt=FMT_INT)
         style(ws.cell(row=r, column=6),
-              "=COUNTIFS(%s,%s,%s,\"إجازة اعتيادية\")" % (lrng("A"), code, lrng("F")),
+              "=COUNTIFS(%s,%s,%s,\"إجازة اعتيادية\",%s,\">0\")" % (lrng("A"), code, lrng("F"), lrng("D")),
               bg=CALC, align="center", fmt=FMT_INT)
         style(ws.cell(row=r, column=7),
-              "=COUNTIFS(%s,%s,%s,\"إجازة مرضية\")" % (lrng("A"), code, lrng("F")),
+              "=COUNTIFS(%s,%s,%s,\"إجازة مرضية\",%s,\">0\")" % (lrng("A"), code, lrng("F"), lrng("D")),
               bg=CALC, align="center", fmt=FMT_INT)
         style(ws.cell(row=r, column=8),
-              "=COUNTIFS(%s,%s,%s,\"مأمورية\")" % (lrng("A"), code, lrng("F")),
+              "=COUNTIFS(%s,%s,%s,\"مأمورية\",%s,\">0\")" % (lrng("A"), code, lrng("F"), lrng("D")),
               bg=CALC, align="center", fmt=FMT_INT)
         style(ws.cell(row=r, column=9),
-              "=SUMIFS(%s,%s,%s)" % (lrng("I"), lrng("A"), code),
+              "=SUMIFS(%s,%s,%s,%s,\">0\")" % (lrng("I"), lrng("A"), code, lrng("D")),
               bg=CALC, align="center", fmt=FMT_INT)
         style(ws.cell(row=r, column=10), "=ROUND(I%d/60,2)" % r, bg=CALC,
               align="center", fmt='0.00')
         style(ws.cell(row=r, column=11),
-              "=SUMIFS(%s,%s,%s)" % (lrng("J"), lrng("A"), code),
+              "=SUMIFS(%s,%s,%s,%s,\">0\")" % (lrng("J"), lrng("A"), code, lrng("D")),
               bg=CALC, align="center", fmt='0.00')
     print_setup(ws, title_rows="1:5")
     protect(ws)
@@ -196,11 +196,11 @@ def build_home(ws):
     kpi(ws, 6, 4, "أيام العمل بالشهر",
         "=NETWORKDAYS.INTL(DATE($D$10,$B$10,1),EOMONTH(DATE($D$10,$B$10,1),0),\"0000110\")",
         fmt=FMT_INT, span=3)
-    kpi(ws, 6, 7, "إجمالي أيام الغياب", "=COUNTIF(%s,\"غائب\")" % lrng("F"),
+    kpi(ws, 6, 7, "إجمالي أيام الغياب", "=COUNTIFS(%s,\"غائب\",%s,\">0\")" % (lrng("F"), lrng("D")),
         bg=RED, fmt=FMT_INT, span=3)
     kpi(ws, 6, 10, "نسبة الانضباط",
-        "=IFERROR(COUNTIF(%s,\"حاضر\")/(COUNTIF(%s,\"حاضر\")+COUNTIF(%s,\"غائب\")),0)"
-        % (lrng("F"), lrng("F"), lrng("F")), bg=GREEN, fmt=FMT_PCT, span=3)
+        "=IFERROR(COUNTIFS(%s,\"حاضر\",%s,\">0\")/(COUNTIFS(%s,\"حاضر\",%s,\">0\")+COUNTIFS(%s,\"غائب\",%s,\">0\")),0)"
+        % (lrng("F"), lrng("D"), lrng("F"), lrng("D"), lrng("F"), lrng("D")), bg=GREEN, fmt=FMT_PCT, span=3)
     section(ws, 9, "اختيار الشهر والسنة - يحدِّث السجل والملخص تلقائياً", 7)
     style(ws.cell(row=10, column=1), "الشهر (رقم 1-12)", bold=True, bg=LIGHT,
           align="center")
