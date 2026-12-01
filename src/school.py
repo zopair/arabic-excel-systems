@@ -327,8 +327,8 @@ def build_degree(ws):
         style(ws.cell(row=r, column=1), k, bg=LIGHT, align="center", fmt=FMT_INT)
         style(ws.cell(row=r, column=17),
               '=IF($B$5="الكل",IFERROR(MATCH($A%d,%s,0),""),'
-              'IFERROR(MATCH($A%d,%s,0),""))'
-              % (r, rng(BASE, "AH"), r, rng(BASE, "AG")), size=8, color=MUTED,
+              'IFERROR(MATCH(MATCH($B$5,{"الأول","الثاني","الثالث"},0)*1000+$A%d,%s,0),""))'
+              % (r, rng(BASE, "AH"), r, rng(BASE, "AE")), size=8, color=MUTED,
               bg=LIGHT, align="center")
         for col, src in ((2, "A"), (3, "B"), (4, "E")):
             style(ws.cell(row=r, column=col), '=IF(%s="","",INDEX(%s,%s))' % (o, rng(BASE, src), o),
@@ -566,7 +566,7 @@ def build_cert(ws, ws_adm):
     r = 21
     for label, formula, fmt in (
             ("المجموع الكلي", '=IF($B$5="","",SUM(B13:B20))', FMT_INT),
-            ("النسبة المئوية", '=IF($B$5="","",B21/%s!$D$23)' % ADM, FMT_PCT),
+            ("النسبة المئوية", '=IF($B$5="","",D21/%s!$D$23)' % ADM, FMT_PCT),
             ("التقدير العام", '=IF($B$5="","",INDEX(%s,%s))' % (rng(BASE, "Z"), m), None),
             ("حالة الطالب", '=IF($B$5="","",INDEX(%s,%s))' % (rng(BASE, "AA"), m), None)):
         ws.merge_cells(start_row=r, start_column=1, end_row=r, end_column=3)
@@ -575,7 +575,7 @@ def build_cert(ws, ws_adm):
         style(ws.cell(row=r, column=4), formula, bold=True, bg=CALC, align="center", fmt=fmt)
         r += 1
     ws.merge_cells(start_row=r, start_column=1, end_row=r, end_column=8)
-    style(ws.cell(row=r, column=1), '=IF($B$5="","",' + tafqeet("$B$21") + ")", bold=True, bg=GREEN,
+    style(ws.cell(row=r, column=1), '=IF($B$5="","",' + tafqeet("$D$21") + ")", bold=True, bg=GREEN,
           align="center")
     ws.row_dimensions[r].height = 30
     r += 2

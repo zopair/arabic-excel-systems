@@ -220,6 +220,10 @@ def build_stmt(ws):
           '=IF($B$5="","",COUNTIFS(%s,$B$5))' % (lrng("C")),
           bold=True, size=13, bg=CALC, align="center", fmt=FMT_INT)
     ws.merge_cells("G8:H8")
+    ws.merge_cells("A9:I9")
+    style(ws.cell(row=9, column=1),
+          '=IF(N($G$8)>30,"تنبيه: للعميل "&$G$8&" فاتورة، والكشف يعرض أول 30 فاتورة فقط. الإجماليات أعلاه تشمل كل الفواتير.","")',
+          bold=True, color="B71C1C", align="center")
     section(ws, 10, "حركة الفواتير (تُجلب تلقائياً من سجل المبيعات)", 9)
     table_header(ws, 11, ["م", "رقم الفاتورة", "التاريخ", "اسم الصنف", "الكمية",
                           "الإجمالي النهائي", "المدفوع", "المتبقي", "طريقة الدفع"],
