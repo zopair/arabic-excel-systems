@@ -300,7 +300,6 @@ def test_sales_scenarios():
     wb = openpyxl.load_workbook(f)
     lg = wb[LOG]
     # Scenario A: customer 201 gets 45 invoices (more than the 30 statement lines)
-    r = 6
     for k in range(60):
         lg.cell(row=6 + k, column=1, value=9000 + k); lg.cell(row=6 + k, column=2, value=dt.date(2026, 12, 1))
         lg.cell(row=6 + k, column=3, value=201 if k < 45 else 202)
@@ -317,7 +316,7 @@ def test_sales_scenarios():
     # is the truncation disclosed anywhere on the sheet?
     texts = " ".join(str(c.value) for row in st.iter_rows() for c in row if isinstance(c.value, str))
     check("30" in texts or "أول" in texts, "sales: statement tells user only 30 lines are shown when customer has more (invoice count 45 > 30 lines)")
-    # Scenario B: discount larger than invoice -> net 0, no negative tax; partial payment; unknown item code
+    # Scenario B: discount above invoice value and a partially paid invoice
     wb = openpyxl.load_workbook(f); lg = wb[LOG]
     lg["A46"] = 8001; lg["C46"] = 203; lg["E46"] = 1010; lg["H46"] = 2; lg["J46"] = 100000; lg["N46"] = "نقدي"; lg["O46"] = 0
     lg["A47"] = 8002; lg["C47"] = 203; lg["E47"] = 1004; lg["H47"] = 1; lg["J47"] = 0; lg["N47"] = "تحويل"; lg["O47"] = 10000
@@ -337,7 +336,6 @@ def test_sales_scenarios():
           "sales: price change in item table flows into invoices")
     # Scenario D: customer with no invoices
     wb = openpyxl.load_workbook(f)
-    wb[BASES].cell(row=CD, column=1).value = 209 if False else wb[BASES].cell(row=CD, column=1).value
     lg = wb[LOG]
     for r in range(6, 66):
         if lg.cell(row=r, column=3).value == 208:
@@ -348,7 +346,6 @@ def test_sales_scenarios():
           "sales: customer with no invoices shows zeros and empty lines")
 
 
-CD = 6 + 12 - 1 + 4 + 1
 
 if __name__ == "__main__":
     for t in (test_school_demo, test_school_scenarios, test_sales_demo, test_sales_scenarios):
