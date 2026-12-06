@@ -72,7 +72,7 @@ def test_attendance():
             check(lg.cell(row=last + 1, column=4).value in (None, ""), "%s log day %d is blank" % (tag, days + 1))
     # Edge: day 31 marked present in a 30-day month must not be counted
     wv, rows = attendance_summary(11)
-    check(rows[0][3] == 22 or rows[0][3] <= 22, "Nov: emp1 present <= 22 (was 23 before fix)")
+    check(rows[0][3] == 22, "Nov: emp1 present = 22; day 31 is excluded from the 30-day month")
 
 
 def test_inventory():
