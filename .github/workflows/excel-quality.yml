@@ -1,0 +1,48 @@
+name: Excel Workbooks Quality Gate
+
+on:
+  push:
+    branches:
+      - main
+      - release/quality-gate
+      - "fix/**"
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: excel-quality-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install LibreOffice and Python dependency
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y libreoffice-calc
+          python -m pip install --upgrade pip
+          python -m pip install openpyxl
+
+      - name: Regenerate all five workbooks
+        run: python src/generate_all.py
+
+      - name: Verify workbook structure, formulas, attendance, inventory and payroll
+        run: python tests/test_workbooks.py
+
+      - name: Verify school and sales scenarios
+        run: python tests/test_school_sales.py
